@@ -1,15 +1,25 @@
-FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim
+FROM ghcr.io/astral-sh/uv:debian-slim
 
+ENV DEBIAN_FRONTEND=noninteractive
 ENV PYTHONUNBUFFERED=1
 ENV MALLOC_ARENA_MAX=2
-ENV PATH="/app/.venv/bin:/root/.local/bin:$PATH"
+ENV LANG=en_US.UTF-8
+ENV PATH="/app/.venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        build-essential \
+        bash \
+        git \
+        curl \
+        ca-certificates \
+        locales && \
+    locale-gen en_US.UTF-8 && \
+    rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 COPY . .
-
-RUN command -v uv >/dev/null 2>&1 || (curl -LsSf https://astral.sh/uv/install.sh | sh)
 RUN uv lock
 RUN uv sync --locked
 RUN chmod +x start.sh
-
 CMD ["bash", "start.sh"]
